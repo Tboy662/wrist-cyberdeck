@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Cyberdeck terminal</title>
+<meta name="claude:search" content="A small Linux computer that runs entirely inside the web page, blue on black, with a terminal and big side buttons that open phone, maps and messages. With the on-screen keyboard open the side buttons become Esc, Tab, Ctrl and arrows. Matching commands are suggested while typing. A settings page changes colours, text, layout and buttons. Laid out for a phone held sideways. Also known as an in-browser Linux terminal or shell.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="vendor/xterm.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="deck">
+  <section id="screen" aria-label="Linux terminal">
+    <div id="terminal"></div>
+    <div id="suggestions"></div>
+    <div id="status" role="status">
+      <h1 id="status-title">Starting Linux</h1>
+      <p id="status-text" hidden></p>
+      <progress id="status-progress" max="1" value="0" aria-label="Starting Linux"></progress>
+      <button id="retry" type="button" hidden>Try again</button>
+    </div>
+    <div id="settings" role="region" aria-label="Settings" hidden></div>
+  </section>
+  <nav id="launchers" class="rail" aria-label="Apps and keyboard"></nav>
+  <div id="keys" class="rail" role="toolbar" aria-label="Extra keys" hidden></div>
+  <nav id="settings-tabs" class="rail" aria-label="Settings sections" hidden></nav>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>

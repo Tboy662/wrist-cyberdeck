@@ -1,0 +1,52 @@
+#!/bin/sh
+# Start-up of the in-browser Linux.
+# ttyS0 is the terminal you see. ttyS1 is a control line the web page writes to:
+#   size ROWS COLS | time UNIX_SECONDS | zone POSIX_TZ | start
+export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin HOME=/root TERM=xterm-256color
+
+# Linux refuses terminal reads from process 1 itself, so it hands over to a child in its own session.
+if [ $$ = 1 ]; then
+  mount -t proc proc /proc
+  mount -t sysfs sys /sys
+  mount -t devtmpfs dev /dev
+  # Not in the background: that would make every program ignore Ctrl+C.
+  while :; do setsid "$0"; done
+fi
+
+mkdir -p /dev/pts /dev/shm
+mount -t devpts devpts /dev/pts
+mount -t tmpfs -o size=75% tmpfs /tmp
+mount -t tmpfs shm /dev/shm
+echo 3 > /proc/sys/kernel/printk
+hostname cyberdeck
+ip link set lo up
+
+stty -F /dev/ttyS1 -echo
+exec 3</dev/ttyS1
+
+control() {
+  case "$1" in
+    size) stty -F /dev/ttyS0 rows "$2" cols "$3" ;;
+    time) date -s "@$2" >/dev/null ;;
+    zone) export TZ="$2" ;;
+  esac
+}
+
+# Overwrite memory left over from booting with zeros, so the snapshot compresses well.
+dd if=/dev/zero of=/tmp/zeros bs=1M count=60 2>/dev/null
+rm -f /tmp/zeros
+
+# The saved snapshot is taken while this loop waits for the page.
+echo CYBERDECK-WAITING > /dev/ttyS0
+while read -r cmd a b <&3; do
+  [ "$cmd" = start ] && break
+  control "$cmd" "$a" "$b"
+done
+
+( while read -r cmd a b <&3; do control "$cmd" "$a" "$b"; done ) &
+
+cat /etc/motd > /dev/ttyS0
+while :; do
+  setsid -c sh -c 'cd; exec sh -l' </dev/ttyS0 >/dev/ttyS0 2>&1 3<&-
+  echo "Shell closed, starting a new one." > /dev/ttyS0
+done

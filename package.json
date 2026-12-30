@@ -1,0 +1,22 @@
+{
+  "name": "wrist-cyberdeck",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "vendor": "node tools/vendor.js",
+    "snapshot": "node image/snapshot.js",
+    "start": "node tools/serve.js",
+    "test": "node --test tests/*.test.js"
+  },
+  "dependencies": {
+    "@fontsource/b612": "5.3.1",
+    "@fontsource/b612-mono": "5.3.1",
+    "@xterm/addon-fit": "0.11.0",
+    "@xterm/xterm": "6.0.0",
+    "v86": "0.5.475"
+  },
+  "devDependencies": {
+    "playwright-core": "1.56.1"
+  }
+}
