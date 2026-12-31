@@ -2,6 +2,7 @@ import { Terminal } from "./vendor/xterm.mjs";
 import { FitAddon } from "./vendor/addon-fit.mjs";
 import { KEYS, arrowCode, withCtrl } from "./keys.js";
 import { HelldiversScreen } from "./helldivers.js";
+import { LARGEST_FILE, loadIcons, parseIcons, saveIcons } from "./stratagem-icons.js";
 import { renderLaunchers } from "./launchers.js";
 import { islandOnRight, keyboardOpen } from "./layout.js";
 import { startMachine } from "./machine.js";
@@ -58,6 +59,12 @@ function applySettings() {
   if (lineRatio) fit.fit();
 }
 
+let icons = loadIcons();
+function setIcons(next) {
+  icons = next;
+  return saveIcons(icons) ? "" : "These icons last until you close the page";
+}
+
 const settingsPage = new SettingsPage({
   page: $("settings"),
   tabs: $("settings-tabs"),
@@ -79,6 +86,14 @@ const settingsPage = new SettingsPage({
     showSettings(false);
     helldivers.open();
   },
+  iconCount: () => Object.keys(icons).length,
+  // Resolves to a note for the page, and throws an Error worth showing if the file is no good.
+  async loadIcons(file) {
+    if (file.size > LARGEST_FILE) throw new Error("That file is too big");
+    const next = parseIcons(await file.text());
+    return setIcons(next) || `${Object.keys(next).length} icons loaded`;
+  },
+  removeIcons: () => setIcons({}) || "Icons removed",
   close: () => showSettings(false),
 });
 
@@ -94,6 +109,7 @@ function showSettings(open) {
 const helldivers = new HelldiversScreen({
   root: $("helldivers"),
   holdMode: () => settings.holdPad,
+  iconFor: (code) => (settings.icon === "Show" ? icons[code] : undefined),
   close() {
     helldivers.shut();
     $("launchers").lastElementChild.focus();

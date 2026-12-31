@@ -1,4 +1,5 @@
 import { addArrow, stratagemFor, swipeArrow } from "./stratagem-input.js";
+import { iconAddress } from "./stratagem-icons.js";
 
 const NAMES = { u: "Up", l: "Left", d: "Down", r: "Right" };
 const TURN = { u: 0, r: 90, d: 180, l: 270 };
@@ -14,6 +15,7 @@ const arrowIcon = (arrow, label = "") => `<svg viewBox="0 0 24 24" fill="current
 const MARKUP = `
   <div class="pad">
     <div class="card">
+      <img class="icon" alt="" draggable="false" hidden>
       <p class="name" role="status"></p>
       <div class="entered"></div>
     </div>
@@ -29,10 +31,10 @@ const MARKUP = `
     </div>
   </div>`;
 
-// The stratagem pad. It does not reach a PC yet: `press` and `hold` are where that link will plug in.
+// The stratagem pad. `iconFor` gives the SVG for a code, or nothing. It does not reach a PC yet: `press` and `hold` are where that link will plug in.
 export class HelldiversScreen {
-  constructor({ root, holdMode, close, press = () => {}, hold = () => {} }) {
-    Object.assign(this, { root, holdMode, close, press, hold });
+  constructor({ root, holdMode, iconFor, close, press = () => {}, hold = () => {} }) {
+    Object.assign(this, { root, holdMode, iconFor, close, press, hold });
     root.innerHTML = MARKUP;
     this.find = (selector) => root.querySelector(selector);
     this.code = "";
@@ -118,6 +120,12 @@ export class HelldiversScreen {
   setCode(code) {
     this.code = code;
     this.find(".name").textContent = stratagemFor(code);
+    // The icon takes the name's place in the card, and the name moves beside it.
+    const svg = this.iconFor(code);
+    const icon = this.find(".icon");
+    icon.hidden = !svg;
+    if (svg) icon.src = iconAddress(svg);
+    else icon.removeAttribute("src");
     this.find(".entered").innerHTML = [...code].map((arrow) => arrowIcon(arrow, NAMES[arrow])).join("");
   }
 

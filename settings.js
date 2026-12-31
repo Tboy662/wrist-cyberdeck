@@ -38,6 +38,7 @@ export const SECTIONS = {
   ],
   Helldivers: [
     { key: "holdPad", label: "HOLD pad", options: ["Tap to lock", "Press and hold"], default: "Tap to lock" },
+    { key: "icon", label: "Stratagem icon", options: ["Show", "Hide"], default: "Show" },
   ],
 };
 
