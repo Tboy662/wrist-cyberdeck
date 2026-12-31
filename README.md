@@ -39,14 +39,16 @@ Left out on purpose: "Keyboard at start", because iOS only opens the keyboard af
 
 ## Done
 
-Terminal, side buttons, extra keys while the on-screen keyboard is open, layout for both ways of turning the phone, loading and error states, command suggestions (`web/suggest.js` holds the list and ranking), settings page.
+Terminal, side buttons, extra keys while the on-screen keyboard is open, layout for both ways of turning the phone, loading and error states, command suggestions (`web/suggest.js` holds the list and ranking), settings page, Helldivers stratagem pad (Settings > Helldivers).
 
 ## Next
 
-1. Helldivers screen, with its own settings section
+1. A PC program, so the Helldivers pad can press keys on Windows and Linux and open by itself when the game runs. `press` and `hold` in `web/helldivers.js` are where it plugs in. Browsers block an https page from talking to a plain http or ws address on the Wi-Fi, so that link needs planning first.
+
+The game's icons and emblem belong to its makers and are left out of this public repository on purpose.
 
 The terminal works on an iPhone 16. Not confirmed there yet: keyboard height, and whether `tel:` without a number opens the Phone app.
 
 ## Licenses
 
-v86 BSD-2-Clause, xterm.js MIT, B612 OFL-1.1 (texts in `web/vendor/`). The snapshot contains the Linux kernel and BusyBox (GPL-2.0), built from the sources named in `image/build.sh`; `image/bios/` holds SeaBIOS (LGPL-3.0).
+v86 BSD-2-Clause, xterm.js MIT, B612 and Oxanium OFL-1.1, stratagem codes MIT (text in `web/stratagems.js`) (texts in `web/vendor/`). The snapshot contains the Linux kernel and BusyBox (GPL-2.0), built from the sources named in `image/build.sh`; `image/bios/` holds SeaBIOS (LGPL-3.0).

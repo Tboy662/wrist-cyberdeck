@@ -1,6 +1,7 @@
 import { Terminal } from "./vendor/xterm.mjs";
 import { FitAddon } from "./vendor/addon-fit.mjs";
 import { KEYS, arrowCode, withCtrl } from "./keys.js";
+import { HelldiversScreen } from "./helldivers.js";
 import { renderLaunchers } from "./launchers.js";
 import { islandOnRight, keyboardOpen } from "./layout.js";
 import { startMachine } from "./machine.js";
@@ -74,6 +75,10 @@ const settingsPage = new SettingsPage({
     return saved ? "" : "These settings last until you close the page";
   },
   restart: () => location.reload(),
+  openHelldivers() {
+    showSettings(false);
+    helldivers.open();
+  },
   close: () => showSettings(false),
 });
 
@@ -85,8 +90,20 @@ function showSettings(open) {
   if (open) settingsPage.open();
   else $("launchers").lastElementChild.focus();
 }
+
+const helldivers = new HelldiversScreen({
+  root: $("helldivers"),
+  holdMode: () => settings.holdPad,
+  close() {
+    helldivers.shut();
+    $("launchers").lastElementChild.focus();
+  },
+});
+
 document.addEventListener("keydown", (event) => {
-  if (settingsOpen && event.key === "Escape") showSettings(false);
+  if (event.key !== "Escape") return;
+  if (!$("helldivers").hidden) helldivers.close();
+  else if (settingsOpen) showSettings(false);
 });
 
 function setCtrl(held) {
@@ -123,8 +140,9 @@ function layout() {
   const open = keyboardOpen(innerHeight, visible);
   document.documentElement.style.setProperty("--visible-height", `${visible}px`);
   $("deck").classList.toggle("keyboard-open", open);
-  $("deck").classList.toggle("island-right",
-    islandOnRight(window.orientation ?? screen.orientation?.angle ?? 0, settings.arm));
+  const islandRight = islandOnRight(window.orientation ?? screen.orientation?.angle ?? 0, settings.arm);
+  $("deck").classList.toggle("island-right", islandRight);
+  helldivers.fit(innerWidth, visible, islandRight);
   $("launchers").hidden = open || settingsOpen;
   $("keys").hidden = !open || settingsOpen;
   $("settings-tabs").hidden = !settingsOpen;
@@ -169,7 +187,7 @@ try {
   });
   machine.begin(terminal.rows, terminal.cols);
   $("status").hidden = true;
-  if (!settingsOpen) terminal.focus();
+  if (!settingsOpen && $("helldivers").hidden) terminal.focus();
 } catch (error) {
   showError(error);
 }

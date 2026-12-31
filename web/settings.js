@@ -36,6 +36,9 @@ export const SECTIONS = {
   Terminal: [
     { key: "suggest", label: "Command suggestions", options: ["On", "Off"], default: "On" },
   ],
+  Helldivers: [
+    { key: "holdPad", label: "HOLD pad", options: ["Tap to lock", "Press and hold"], default: "Tap to lock" },
+  ],
 };
 
 const RULES = [

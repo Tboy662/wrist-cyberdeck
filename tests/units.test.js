@@ -4,6 +4,8 @@ import { KEYS, arrowCode, withCtrl } from "../web/keys.js";
 import { islandOnRight, keyboardOpen } from "../web/layout.js";
 import { chipsThatFit, remember, suggest, typedCommand } from "../web/suggest.js";
 import { DEFAULTS, SECTIONS, THEMES, clean, cssVariables } from "../web/settings.js";
+import { STRATAGEMS } from "../web/stratagems.js";
+import { addArrow, stratagemFor, swipeArrow } from "../web/stratagem-input.js";
 import { appLinks } from "../web/launchers.js";
 
 test("Ctrl turns letters into control codes", () => {
@@ -84,4 +86,19 @@ test("every color is readable with every side button style", () => {
       assert.ok(ratio >= 4.5, `${theme} ${panels} ${text} on ${ground}: ${ratio.toFixed(1)}`);
     }
   }
+});
+const enter = (arrows) => [...arrows].reduce(addArrow, "");
+test("every stratagem code can be entered and names its stratagem", () => {
+  for (const [code, name] of Object.entries(STRATAGEMS)) {
+    assert.match(code, /^[udlr]{3,}$/);
+    assert.equal(stratagemFor(enter(code)), name);
+  }
+});
+test("a wrong arrow clears the code, and a finished code starts over", () => {
+  assert.equal(enter("ud"), "ud");
+  assert.equal(enter("udd"), "");
+  assert.equal(enter("urddd" + "u"), "u");
+});
+test("a swipe counts after 30 pixels, in its main direction", () => {
+  assert.deepEqual([[29, 0], [31, 5], [-40, 39], [3, 90], [-3, -30]].map(([x, y]) => swipeArrow(x, y)), [null, "r", "l", "d", "u"]);
 });

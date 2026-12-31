@@ -291,7 +291,7 @@ test("settings fit the screen, scroll when they do not, and Escape closes them",
     await page.setViewportSize(size);
     await page.waitForTimeout(300);
     await openSettings();
-    for (const name of ["Colors", "Text", "Layout", "Buttons", "Terminal"]) {
+    for (const name of ["Colors", "Text", "Layout", "Buttons", "Terminal", "Helldivers"]) {
       await tab(name);
       const { wide, tall } = await page.locator("#settings").evaluate((e) => (
         { wide: e.scrollWidth > e.clientWidth, tall: e.scrollHeight > e.clientHeight }));
@@ -301,6 +301,95 @@ test("settings fit the screen, scroll when they do not, and Escape closes them",
     assert.equal(await page.locator("#settings").isVisible(), false);
   }
   await page.setViewportSize(LANDSCAPE);
+});
+const pad = (name) => page.locator("#helldivers").getByRole("button", { name, exact: true });
+const padHold = () => page.locator("#helldivers .hold");
+const entered = () => page.locator("#helldivers .entered svg").evaluateAll((all) => all.map((e) => e.getAttribute("aria-label")).join(" "));
+// Real touches, so that two fingers and swipes behave as they do on a phone.
+async function touch(type, points) {
+  touch.session ??= await page.context().newCDPSession(page);
+  await touch.session.send("Input.dispatchTouchEvent", { type, touchPoints: points.map(([x, y], id) => ({ x, y, id })) });
+}
+const middle = async (locator) => {
+  const box = await locator.boundingBox();
+  return [box.x + box.width / 2, box.y + box.height / 2];
+};
+async function openPad(mode) {
+  await openSettings();
+  await tab("Helldivers");
+  await inSettings(mode).tap();
+  await inSettings("Open Helldivers screen").tap();
+}
+test("the Helldivers pad opens from settings only and names the code you tap", async () => {
+  assert.equal(await page.locator("#launchers").getByText("Helldivers").count(), 0);
+  await openPad("Tap to lock");
+  for (const name of ["Up", "Right", "Down", "Down", "Down"]) await pad(name).tap();
+  assert.equal(await page.locator("#helldivers .name").textContent(), "Eagle 500KG Bomb");
+  assert.equal(await entered(), "Up Right Down Down Down");
+});
+test("HOLD locks on a tap, clears the code, and lets go on the next tap", async () => {
+  await padHold().tap();
+  assert.equal(await padHold().getAttribute("aria-pressed"), "true");
+  assert.equal(await entered(), "");
+  await padHold().tap();
+  assert.equal(await padHold().getAttribute("aria-pressed"), "false");
+});
+test("a long swipe enters one arrow, even when it starts on another key", async () => {
+  const [x, y] = await middle(pad("Down"));
+  await touch("touchStart", [[x, y]]);
+  for (const step of [20, 60, 120, 200]) await touch("touchMove", [[x + step, y]]);
+  await touch("touchEnd", []);
+  assert.equal(await entered(), "Right");
+});
+test("EJECT and Escape go back, and HOLD is let go", async () => {
+  await padHold().tap();
+  await page.getByRole("button", { name: "EJECT" }).tap();
+  assert.equal(await page.locator("#helldivers").isVisible(), false);
+  assert.ok(await page.getByRole("button", { name: "Keyboard" }).isVisible());
+  await openPad("Press and hold");
+  assert.equal(await padHold().getAttribute("aria-pressed"), "false");
+});
+test("press and hold works while another finger enters arrows", async () => {
+  const [hold, up] = [await middle(padHold()), await middle(pad("Up"))];
+  await touch("touchStart", [hold]);
+  assert.equal(await padHold().getAttribute("aria-pressed"), "true");
+  await touch("touchStart", [hold, up]);
+  await touch("touchMove", [hold, [up[0] - 60, up[1]]]);
+  await page.waitForTimeout(50);
+  assert.equal(await entered(), "Left");
+  // Chrome's test tools can't lift one finger alone, so send that finger's tap directly.
+  await pad("Right").evaluate((key) => {
+    for (const type of ["pointerdown", "pointerup"]) key.dispatchEvent(new PointerEvent(type, { pointerId: 99, bubbles: true }));
+  });
+  assert.equal(await entered(), "Left Right");
+  assert.equal(await padHold().getAttribute("aria-pressed"), "true");
+  await touch("touchEnd", []);
+  assert.equal(await padHold().getAttribute("aria-pressed"), "false");
+  await page.keyboard.press("Escape");
+  assert.equal(await page.locator("#helldivers").isVisible(), false);
+});
+test("the pad fits smaller screens and stays clear of the Dynamic Island", async () => {
+  await openPad("Tap to lock");
+  for (const [width, height] of [[852, 393], [750, 310], [393, 852]]) {
+    await page.setViewportSize({ width, height });
+    await page.waitForTimeout(200);
+    for (const part of await page.locator("#helldivers .pad > *").all()) {
+      const box = await part.boundingBox();
+      assert.ok(box.x >= 0 && box.y >= 0 && box.x + box.width <= width && box.y + box.height <= height, `${width}x${height}`);
+    }
+  }
+  await page.setViewportSize(LANDSCAPE);
+  await page.waitForTimeout(200);
+  assert.ok((await padHold().boundingBox()).x >= 62);
+  await page.keyboard.press("Escape");
+  await openSettings();
+  await tab("Layout");
+  await inSettings("Right arm").tap();
+  await tab("Helldivers");
+  await inSettings("Open Helldivers screen").tap();
+  const base = await page.locator("#helldivers .base").boundingBox();
+  assert.ok(base.x + base.width <= LANDSCAPE.width - 62, `ends at ${base.x + base.width}`);
+  await page.keyboard.press("Escape");
 });
 test("the page had no script errors", () => assert.deepEqual(problems, []));
 test("a failed download shows an error with a retry", async () => {

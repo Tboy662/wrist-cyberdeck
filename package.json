@@ -12,6 +12,7 @@
   "dependencies": {
     "@fontsource/b612": "5.3.1",
     "@fontsource/b612-mono": "5.3.1",
+    "@fontsource/oxanium": "5.3.1",
     "@xterm/addon-fit": "0.11.0",
     "@xterm/xterm": "6.0.0",
     "v86": "0.5.475"
