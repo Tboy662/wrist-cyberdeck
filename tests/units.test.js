@@ -6,6 +6,7 @@ import { chipsThatFit, remember, suggest, typedCommand } from "../web/suggest.js
 import { DEFAULTS, SECTIONS, THEMES, clean, cssVariables } from "../web/settings.js";
 import { STRATAGEMS } from "../web/stratagems.js";
 import { addArrow, stratagemFor, swipeArrow } from "../web/stratagem-input.js";
+import { LARGEST_FILE, iconAddress, parseIcons } from "../web/stratagem-icons.js";
 import { appLinks } from "../web/launchers.js";
 
 test("Ctrl turns letters into control codes", () => {
@@ -101,4 +102,17 @@ test("a wrong arrow clears the code, and a finished code starts over", () => {
 });
 test("a swipe counts after 30 pixels, in its main direction", () => {
   assert.deepEqual([[29, 0], [31, 5], [-40, 39], [3, 90], [-3, -30]].map(([x, y]) => swipeArrow(x, y)), [null, "r", "l", "d", "u"]);
+});
+
+test("an icon file gives icons for known codes only", () => {
+  const file = (icons, type = "cyberdeck-icons") => JSON.stringify({ type, icons });
+  const svg = "<svg xmlns='http://www.w3.org/2000/svg'/>";
+  assert.deepEqual(parseIcons(file({ udrlu: svg, uuuuuuuu: svg, constructor: svg, udru: "<img src=x>", ddur: 5 })), { udrlu: svg });
+  for (const bad of ["", "hello", "null", "[]", file({ udrlu: svg }, "other")]) {
+    assert.throws(() => parseIcons(bad), /isn't an icon file/, bad);
+  }
+  assert.throws(() => parseIcons(file({})), /no icons/);
+  assert.throws(() => parseIcons(file({ udrlu: svg + " ".repeat(60_000) })), /no icons/);
+  assert.throws(() => parseIcons(" ".repeat(LARGEST_FILE + 1)), /too big/);
+  assert.equal(iconAddress("<svg a='#%'/>"), "data:image/svg+xml,%3Csvg%20a%3D'%23%25'%2F%3E");
 });

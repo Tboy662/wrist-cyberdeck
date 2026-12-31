@@ -35,11 +35,13 @@ GitHub Pages serves the `gh-pages` branch, which holds only the contents of `web
 
 Kept in the browser's `localStorage` under `cyberdeck-settings`, as one JSON object. Keys, allowed values and defaults are in `web/settings.js`; anything invalid falls back to its default. Typed commands are never saved.
 
+The game's icons are not in this repository. Settings > Helldivers > Load icon file takes a JSON file of up to 2 MB, `{"type": "cyberdeck-icons", "icons": {"udrlu": "<svg ...>"}}`, keyed by stratagem code, and keeps it in `localStorage` under `cyberdeck-icons`.
+
 Left out on purpose: "Keyboard at start", because iOS only opens the keyboard after a tap.
 
 ## Done
 
-Terminal, side buttons, extra keys while the on-screen keyboard is open, layout for both ways of turning the phone, loading and error states, command suggestions (`web/suggest.js` holds the list and ranking), settings page, Helldivers stratagem pad (Settings > Helldivers).
+Terminal, side buttons, extra keys while the on-screen keyboard is open, layout for both ways of turning the phone, loading and error states, command suggestions (`web/suggest.js` holds the list and ranking), settings page, Helldivers stratagem pad (Settings > Helldivers) with optional icons.
 
 ## Next
 

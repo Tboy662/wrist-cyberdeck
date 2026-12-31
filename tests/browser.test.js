@@ -391,6 +391,50 @@ test("the pad fits smaller screens and stays clear of the Dynamic Island", async
   assert.ok(base.x + base.width <= LANDSCAPE.width - 62, `ends at ${base.x + base.width}`);
   await page.keyboard.press("Escape");
 });
+const padIcon = () => page.locator("#helldivers .icon");
+const ICON = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="10" height="10" fill="#0f0"/></svg>`;
+const pickIcons = (text) => page.locator("#settings input[type=file]").setInputFiles({
+  name: "icons.json", mimeType: "application/json", buffer: Buffer.from(text) });
+async function enterReinforce() {
+  await inSettings("Open Helldivers screen").tap();
+  for (const name of ["Up", "Down", "Right", "Left", "Up"]) await pad(name).tap();
+}
+test("icons come from a file you pick, and are kept", async () => {
+  await openSettings();
+  await tab("Helldivers");
+  await pickIcons("not icons");
+  await page.getByText("That isn't an icon file").waitFor();
+  await pickIcons(JSON.stringify({ type: "cyberdeck-icons", icons: { udrlu: ICON } }));
+  await page.getByText("1 icons loaded").waitFor();
+  assert.match(await page.evaluate(() => localStorage.getItem("cyberdeck-icons")), /udrlu/);
+  await enterReinforce();
+  assert.ok(await padIcon().isVisible());
+  assert.equal(await padIcon().evaluate((image) => image.decode().then(() => image.naturalWidth > 0)), true);
+  const [name, up, left] = await Promise.all(["#helldivers .name", "#helldivers .up", "#helldivers .left"].map((part) => page.locator(part).boundingBox()));
+  assert.ok(name.x + name.width <= up.x && name.y + name.height <= left.y, "the name covers no key");
+  await pad("Up").tap();
+  assert.equal(await padIcon().isVisible(), false);
+  await page.keyboard.press("Escape");
+});
+test("the stratagem icon can be hidden, and the icons removed", async () => {
+  await openSettings();
+  await tab("Helldivers");
+  await inSettings("Hide").tap();
+  await enterReinforce();
+  assert.equal(await padIcon().isVisible(), false);
+  assert.equal(await page.locator("#helldivers .name").textContent(), "Reinforce");
+  await page.keyboard.press("Escape");
+  await openSettings();
+  await tab("Helldivers");
+  await inSettings("Show").tap();
+  await inSettings("Remove icons").tap();
+  await inSettings("Tap again to remove").tap();
+  await page.getByText("Icons removed").waitFor();
+  assert.equal(await page.evaluate(() => localStorage.getItem("cyberdeck-icons")), null);
+  await enterReinforce();
+  assert.equal(await padIcon().isVisible(), false);
+  await page.keyboard.press("Escape");
+});
 test("the page had no script errors", () => assert.deepEqual(problems, []));
 test("a failed download shows an error with a retry", async () => {
   const broken = await browser.newPage();
