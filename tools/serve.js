@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = new URL("../web/", import.meta.url);
 const TYPES = {
-  ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript",
+  ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".json": "application/json",
   ".mjs": "text/javascript", ".wasm": "application/wasm", ".txt": "text/plain",
   ".woff2": "font/woff2",
 };
@@ -14,7 +14,7 @@ const TYPES = {
 export function serve(port) {
   const server = createServer(async (request, response) => {
     const path = new URL(request.url, "http://localhost").pathname;
-    const file = new URL("." + (path === "/" ? "/index.html" : path), ROOT);
+    const file = new URL("." + (path.endsWith("/") ? `${path}index.html` : path), ROOT);
     try {
       if (!file.href.startsWith(ROOT.href)) throw new Error("outside web folder");
       const body = await readFile(file);

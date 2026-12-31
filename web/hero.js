@@ -15,13 +15,14 @@ const MARKUP = `
 
 const line = (label, value) => `<p class="line"><span>${label}</span><span>${value}</span></p>`;
 
-// Stratagem Hero. `iconFor` gives the SVG for a code, or nothing. The rules are in hero-game.js.
+// Stratagem Hero. `iconFor` gives the SVG for a code, or nothing. Without `close` there is no EJECT. The rules are in hero-game.js.
 export class HeroScreen {
   constructor({ root, iconFor, close, game = new HeroGame() }) {
     Object.assign(this, { root, iconFor, close, game });
     root.innerHTML = MARKUP;
     this.view = root.querySelector(".view");
     this.scores = loadScores();
+    root.querySelector(".eject").hidden = !close;
     root.querySelector(".eject").addEventListener("click", () => this.close());
     listenToArrows(root, (arrow) => this.enter(arrow));
   }
@@ -30,7 +31,7 @@ export class HeroScreen {
     this.game = new HeroGame(this.game.random);
     this.root.hidden = false;
     this.draw();
-    this.root.querySelector(".arrow").focus();
+    this.root.focus(); // for keyboards with arrow keys
     this.last = performance.now();
     this.frame = requestAnimationFrame((now) => this.step(now));
   }
@@ -41,7 +42,7 @@ export class HeroScreen {
   }
 
   fit(...size) {
-    fitPad(this.root, ...size);
+    fitPad(this.root, ...size, true);
   }
 
   step(now) {

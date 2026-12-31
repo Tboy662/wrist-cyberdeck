@@ -25,6 +25,10 @@ On a phone it must be served over **https**. iOS 27 turns off fast WebAssembly o
 - The second serial line carries plain text commands from the page to Linux: `size ROWS COLS`, `time UNIX_SECONDS`, `zone POSIX_TZ`, `start`.
 - The colors are CSS variables at the top of `web/style.css`; the terminal reads them too.
 
+## Stratagem Hero on its own
+
+`web/hero/` is a page with only the minigame, sideways or upright, at `/hero/`. It uses the same code, scores and settings as the app.
+
 ## Publish
 
 GitHub Pages serves the `gh-pages` branch, which holds only the contents of `web/`:
@@ -49,19 +53,17 @@ Checked: one press and one release arrive on Linux 6.8 in a virtual machine, and
 
 Kept in the browser's `localStorage` under `cyberdeck-settings`, as one JSON object. Keys, allowed values and defaults are in `web/settings.js`; anything invalid falls back to its default. Typed commands are never saved.
 
-The game's icons are not in this repository. Settings > Helldivers > Load icon file takes a JSON file of up to 2 MB, `{"type": "cyberdeck-icons", "icons": {"udrlu": "<svg ...>"}}`, keyed by stratagem code, and keeps it in `localStorage` under `cyberdeck-icons`.
-
 Left out on purpose: "Keyboard at start", because iOS only opens the keyboard after a tap.
 
 ## Done
 
-Terminal, side buttons, extra keys while the on-screen keyboard is open, layout for both ways of turning the phone, loading and error states, command suggestions (`web/suggest.js` holds the list and ranking), settings page, Helldivers stratagem pad (Settings > Helldivers) with optional icons, Stratagem Hero minigame (rules and guessed numbers in `web/hero-game.js`, high scores in `localStorage` under `cyberdeck-hero-scores`).
+Terminal, side buttons, extra keys while the on-screen keyboard is open, layout for both ways of turning the phone, loading and error states, command suggestions (`web/suggest.js` holds the list and ranking), settings page, Helldivers stratagem pad (Settings > Helldivers) with the game's icons, Stratagem Hero minigame (rules and guessed numbers in `web/hero-game.js`, high scores in `localStorage` under `cyberdeck-hero-scores`).
 
 ## Next
 
 1. Try the PC program's single arrow press in the game. If it works, link the phone to it, so the Helldivers pad can press keys and open by itself when the game runs. `press` and `hold` in `web/helldivers.js` are where it plugs in. Browsers block an https page from talking to a plain http or ws address on the Wi-Fi, so the plan is WebRTC with a QR code.
 
-The game's icons and emblem belong to its makers and are left out of this public repository on purpose.
+`web/stratagem-icons.json` holds the game's stratagem icons by code. The art belongs to the makers of Helldivers 2. The SVG files come from github.com/nvigneux/Helldivers-2-Stratagems-icons-svg, with their metadata removed. The game's emblem is left out on purpose. This is a fan project, not connected to the game's makers.
 
 The terminal works on an iPhone 16. Not confirmed there yet: keyboard height, and whether `tel:` without a number opens the Phone app.
 

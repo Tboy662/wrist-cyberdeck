@@ -392,21 +392,13 @@ test("the pad fits smaller screens and stays clear of the Dynamic Island", async
   await page.keyboard.press("Escape");
 });
 const padIcon = () => page.locator("#helldivers .icon");
-const ICON = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="10" height="10" fill="#0f0"/></svg>`;
-const pickIcons = (text) => page.locator("#settings input[type=file]").setInputFiles({
-  name: "icons.json", mimeType: "application/json", buffer: Buffer.from(text) });
 async function enterReinforce() {
   await inSettings("Stratagem pad").tap();
   for (const name of ["Up", "Down", "Right", "Left", "Up"]) await pad(name).tap();
 }
-test("icons come from a file you pick, and are kept", async () => {
+test("the game's icon shows by itself, and can be hidden", async () => {
   await openSettings();
   await tab("Helldivers");
-  await pickIcons("not icons");
-  await page.getByText("That isn't an icon file").waitFor();
-  await pickIcons(JSON.stringify({ type: "cyberdeck-icons", icons: { udrlu: ICON } }));
-  await page.getByText("1 icons loaded").waitFor();
-  assert.match(await page.evaluate(() => localStorage.getItem("cyberdeck-icons")), /udrlu/);
   await enterReinforce();
   assert.ok(await padIcon().isVisible());
   assert.equal(await padIcon().evaluate((image) => image.decode().then(() => image.naturalWidth > 0)), true);
@@ -415,8 +407,6 @@ test("icons come from a file you pick, and are kept", async () => {
   await pad("Up").tap();
   assert.equal(await padIcon().isVisible(), false);
   await page.keyboard.press("Escape");
-});
-test("the stratagem icon can be hidden, and the icons removed", async () => {
   await openSettings();
   await tab("Helldivers");
   await inSettings("Hide").tap();
@@ -427,13 +417,28 @@ test("the stratagem icon can be hidden, and the icons removed", async () => {
   await openSettings();
   await tab("Helldivers");
   await inSettings("Show").tap();
-  await inSettings("Remove icons").tap();
-  await inSettings("Tap again to remove").tap();
-  await page.getByText("Icons removed").waitFor();
-  assert.equal(await page.evaluate(() => localStorage.getItem("cyberdeck-icons")), null);
-  await enterReinforce();
-  assert.equal(await padIcon().isVisible(), false);
-  await page.keyboard.press("Escape");
+  await tab("Done");
+});
+test("every icon can be drawn, and without them names still show", async () => {
+  const broken = await page.evaluate(async () => {
+    const { loadIcons, iconAddress } = await import("./stratagem-icons.js");
+    const drawn = await Promise.all(Object.entries(await loadIcons()).map(async ([code, svg]) => {
+      const image = new Image();
+      image.src = iconAddress(svg);
+      return image.decode().then(() => "", () => code);
+    }));
+    return drawn.length === 110 ? drawn.filter(Boolean) : drawn.length;
+  });
+  assert.deepEqual(broken, []);
+  const plain = await browser.newPage({ viewport: LANDSCAPE, hasTouch: true });
+  plain.on("pageerror", (error) => problems.push(String(error)));
+  await plain.route("**/stratagem-icons.json", (route) => route.fulfill({ status: 404 }));
+  await plain.goto(`${url}hero/`);
+  await plain.keyboard.press("ArrowUp");
+  await plain.locator(".view[data-phase=play]").waitFor();
+  assert.equal(await plain.locator(".queue img").count(), 0);
+  assert.notEqual(await plain.locator(".name").textContent(), "");
+  await plain.close();
 });
 const heroView = () => page.locator("#hero .view");
 const heroKey = (arrow) => page.locator(`#hero [data-arrow=${arrow}]`);
@@ -492,6 +497,36 @@ test("Stratagem Hero fits the screen, and EJECT and Escape leave it", async () =
   assert.match(await heroView().textContent(), /HIGH SCORES/);
   await page.keyboard.press("Escape");
   assert.equal(await page.locator("#hero").isVisible(), false);
+});
+test("Stratagem Hero has its own page, sideways and upright, without the terminal", async () => {
+  const own = await browser.newPage({ viewport: { width: 393, height: 852 }, hasTouch: true, isMobile: true });
+  own.on("pageerror", (error) => problems.push(String(error)));
+  const downloads = [];
+  own.on("request", (request) => downloads.push(request.url()));
+  await own.goto(`${url}hero/`);
+  assert.equal(await own.title(), "Stratagem Hero");
+  assert.equal(await own.getByRole("button", { name: "EJECT" }).count(), 0);
+  await own.locator("#hero .up").tap();
+  await own.locator(".view[data-phase=play]").waitFor();
+  for (const [width, height] of [[393, 852], [393, 660], [320, 568], [852, 393], [1440, 900]]) {
+    await own.setViewportSize({ width, height });
+    await own.waitForTimeout(150);
+    const keys = [];
+    for (const part of await own.locator("#hero .view, #hero .arrow").all()) {
+      const box = await part.boundingBox();
+      assert.ok(box.x >= 0 && box.y >= 0 && box.x + box.width <= width && box.y + box.height <= height, `${width}x${height}`);
+      keys.push(box);
+    }
+    assert.ok(keys[1].width >= 80 && keys[1].height >= 80, `keys are big enough at ${width}x${height}`);
+  }
+  // Arrow keys still work after a click on an empty spot.
+  await own.mouse.click(5, 890);
+  assert.equal(await own.locator(".queue img").first().evaluate((image) => image.decode().then(() => image.naturalWidth > 0)), true);
+  const next = await own.locator(".code span svg").first().getAttribute("aria-label");
+  await own.keyboard.press(`Arrow${next}`);
+  assert.equal(await own.locator(".code .done").count(), 1);
+  assert.ok(!downloads.some((address) => /linux|wasm|xterm/.test(address)), "downloads only the game");
+  await own.close();
 });
 test("the page had no script errors", () => assert.deepEqual(problems, []));
 test("a failed download shows an error with a retry", async () => {
