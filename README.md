@@ -55,7 +55,7 @@ Left out on purpose: "Keyboard at start", because iOS only opens the keyboard af
 
 ## Done
 
-Terminal, side buttons, extra keys while the on-screen keyboard is open, layout for both ways of turning the phone, loading and error states, command suggestions (`web/suggest.js` holds the list and ranking), settings page, Helldivers stratagem pad (Settings > Helldivers) with optional icons.
+Terminal, side buttons, extra keys while the on-screen keyboard is open, layout for both ways of turning the phone, loading and error states, command suggestions (`web/suggest.js` holds the list and ranking), settings page, Helldivers stratagem pad (Settings > Helldivers) with optional icons, Stratagem Hero minigame (rules and guessed numbers in `web/hero-game.js`, high scores in `localStorage` under `cyberdeck-hero-scores`).
 
 ## Next
 

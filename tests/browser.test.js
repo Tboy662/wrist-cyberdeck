@@ -318,7 +318,7 @@ async function openPad(mode) {
   await openSettings();
   await tab("Helldivers");
   await inSettings(mode).tap();
-  await inSettings("Open Helldivers screen").tap();
+  await inSettings("Stratagem pad").tap();
 }
 test("the Helldivers pad opens from settings only and names the code you tap", async () => {
   assert.equal(await page.locator("#launchers").getByText("Helldivers").count(), 0);
@@ -386,7 +386,7 @@ test("the pad fits smaller screens and stays clear of the Dynamic Island", async
   await tab("Layout");
   await inSettings("Right arm").tap();
   await tab("Helldivers");
-  await inSettings("Open Helldivers screen").tap();
+  await inSettings("Stratagem pad").tap();
   const base = await page.locator("#helldivers .base").boundingBox();
   assert.ok(base.x + base.width <= LANDSCAPE.width - 62, `ends at ${base.x + base.width}`);
   await page.keyboard.press("Escape");
@@ -396,7 +396,7 @@ const ICON = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect 
 const pickIcons = (text) => page.locator("#settings input[type=file]").setInputFiles({
   name: "icons.json", mimeType: "application/json", buffer: Buffer.from(text) });
 async function enterReinforce() {
-  await inSettings("Open Helldivers screen").tap();
+  await inSettings("Stratagem pad").tap();
   for (const name of ["Up", "Down", "Right", "Left", "Up"]) await pad(name).tap();
 }
 test("icons come from a file you pick, and are kept", async () => {
@@ -434,6 +434,64 @@ test("the stratagem icon can be hidden, and the icons removed", async () => {
   await enterReinforce();
   assert.equal(await padIcon().isVisible(), false);
   await page.keyboard.press("Escape");
+});
+const heroView = () => page.locator("#hero .view");
+const heroKey = (arrow) => page.locator(`#hero [data-arrow=${arrow}]`);
+const phase = (name) => page.locator(`#hero .view[data-phase=${name}]`).waitFor();
+const nextArrow = async () => (await page.locator("#hero .code span:not(.done) svg").first().getAttribute("aria-label"))[0].toLowerCase();
+test("Stratagem Hero starts on an arrow, follows the code and scores a round", async () => {
+  await openSettings();
+  await tab("Helldivers");
+  await inSettings("Stratagem Hero").tap();
+  assert.match(await heroView().textContent(), /Enter any arrow to start/);
+  await page.keyboard.press("ArrowUp");
+  await phase("play");
+  assert.match(await heroView().textContent(), /ROUND 1\s*6 LEFT\s*0/);
+  await heroKey(await nextArrow()).tap();
+  assert.equal(await page.locator("#hero .code .done").count(), 1);
+  const right = await nextArrow();
+  await heroKey(right === "u" ? "d" : "u").tap();
+  assert.equal(await page.locator("#hero .code .done").count(), 0, "a wrong arrow starts the code over");
+  // The rest of the round in one go, faster than any test tool can tap.
+  await page.evaluate(() => {
+    const view = document.querySelector("#hero .view");
+    while (view.dataset.phase === "play") {
+      const next = view.querySelector(".code span:not(.done) svg").getAttribute("aria-label");
+      document.querySelector("#hero").dispatchEvent(new KeyboardEvent("keydown", { key: `Arrow${next}` }));
+    }
+  });
+  await phase("score");
+  assert.match(await heroView().textContent(), /ROUND 1 CLEAR.*Perfect bonus0Total/);
+  await phase("ready");
+  assert.match(await heroView().textContent(), /Round2/);
+});
+test("Stratagem Hero ends when time runs out, and keeps the score", async () => {
+  await phase("play");
+  await phase("over");
+  assert.match(await heroView().textContent(), /GAME OVER.*HIGH SCORES1\.\d+/);
+  const [score] = JSON.parse(await page.evaluate(() => localStorage.getItem("cyberdeck-hero-scores")));
+  assert.ok(score > 75, `${score}`);
+});
+test("Stratagem Hero fits the screen, and EJECT and Escape leave it", async () => {
+  for (const [width, height] of [[852, 393], [750, 310], [393, 852]]) {
+    await page.setViewportSize({ width, height });
+    await page.waitForTimeout(200);
+    for (const part of await page.locator("#hero .pad > *").all()) {
+      const box = await part.boundingBox();
+      assert.ok(box.x >= 0 && box.y >= 0 && box.x + box.width <= width && box.y + box.height <= height, `${width}x${height}`);
+    }
+    const { wide, tall } = await heroView().evaluate((e) => ({ wide: e.scrollWidth > e.clientWidth, tall: e.scrollHeight > e.clientHeight }));
+    assert.deepEqual({ wide, tall }, { wide: false, tall: false });
+  }
+  await page.setViewportSize(LANDSCAPE);
+  await page.locator("#hero .eject").tap();
+  assert.equal(await page.locator("#hero").isVisible(), false);
+  await openSettings();
+  await tab("Helldivers");
+  await inSettings("Stratagem Hero").tap();
+  assert.match(await heroView().textContent(), /HIGH SCORES/);
+  await page.keyboard.press("Escape");
+  assert.equal(await page.locator("#hero").isVisible(), false);
 });
 test("the page had no script errors", () => assert.deepEqual(problems, []));
 test("a failed download shows an error with a retry", async () => {

@@ -7,6 +7,7 @@ import { DEFAULTS, SECTIONS, THEMES, clean, cssVariables } from "../web/settings
 import { STRATAGEMS } from "../web/stratagems.js";
 import { addArrow, stratagemFor, swipeArrow } from "../web/stratagem-input.js";
 import { LARGEST_FILE, iconAddress, parseIcons } from "../web/stratagem-icons.js";
+import { HeroGame, ROUND_TIME, stratagemsIn, topScores } from "../web/hero-game.js";
 import { appLinks } from "../web/launchers.js";
 
 test("Ctrl turns letters into control codes", () => {
@@ -115,4 +116,52 @@ test("an icon file gives icons for known codes only", () => {
   assert.throws(() => parseIcons(file({ udrlu: svg + " ".repeat(60_000) })), /no icons/);
   assert.throws(() => parseIcons(" ".repeat(LARGEST_FILE + 1)), /too big/);
   assert.equal(iconAddress("<svg a='#%'/>"), "data:image/svg+xml,%3Csvg%20a%3D'%23%25'%2F%3E");
+});
+
+// Every pick is the first code, Reinforce: up down right left up.
+function heroRound() {
+  const game = new HeroGame(() => 0);
+  game.arrow("u");
+  game.tick(1_500);
+  return game;
+}
+const enterAll = (game, code) => [...code].map((arrow) => game.arrow(arrow));
+test("Stratagem Hero rounds grow from 6 to 16 stratagems", () => {
+  assert.deepEqual([1, 2, 10, 11, 12, 40].map(stratagemsIn), [6, 7, 15, 16, 16, 16]);
+});
+test("Stratagem Hero scores arrows and round, time and perfect bonuses", () => {
+  const game = heroRound();
+  assert.equal(game.phase, "play");
+  assert.deepEqual(enterAll(game, "udrlu"), ["hit", "hit", "hit", "hit", "done"]);
+  assert.equal(game.score, 25);
+  for (let left = 5; left > 0; left -= 1) enterAll(game, "udrlu");
+  assert.deepEqual(game.bonus, { round: 75, time: 100, perfect: 100 });
+  assert.equal(game.score, 6 * 25 + 275);
+  assert.equal(game.arrow("u"), "", "arrows don't count between rounds");
+  game.tick(3_000);
+  assert.deepEqual([game.phase, game.round, game.queue.length, game.timeLeft], ["ready", 2, 7, ROUND_TIME]);
+});
+test("in Stratagem Hero a wrong arrow starts the code over and loses the perfect bonus", () => {
+  const game = heroRound();
+  enterAll(game, "udr");
+  assert.equal(game.arrow("u"), "miss");
+  assert.equal(game.entered, 0);
+  for (let left = 6; left > 0; left -= 1) enterAll(game, "udrlu");
+  assert.equal(game.bonus.perfect, 0);
+});
+test("Stratagem Hero gives time back, ends at zero, and waits before a new game", () => {
+  const game = heroRound();
+  game.tick(4_000);
+  enterAll(game, "udrlu");
+  assert.equal(game.timeLeft, 7_000);
+  assert.equal(game.tick(7_000), true);
+  assert.equal(game.phase, "over");
+  assert.equal(game.arrow("u"), "");
+  game.tick(1_000);
+  assert.equal(game.arrow("u"), "start");
+  assert.deepEqual([game.round, game.score], [1, 0]);
+});
+test("only the three best real scores are kept", () => {
+  assert.deepEqual(topScores([5, 900, "<b>", -1, 40, 1.5, 300]), [900, 300, 40]);
+  for (const bad of [null, "9", {}, 7]) assert.deepEqual(topScores(bad), []);
 });
