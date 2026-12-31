@@ -194,8 +194,18 @@ const inSettings = (name) => page.locator("#settings").getByRole("button", { nam
 const tab = (name) => page.locator("#settings-tabs").getByRole("button", { name, exact: true }).tap();
 const openSettings = () => page.getByRole("button", { name: "Settings" }).tap();
 const cssOf = (selector, property) => page.locator(selector).first().evaluate((e, p) => getComputedStyle(e)[p], property);
-test("a colour applies at once, keeps black black, and survives a reload", async () => {
+test("the app text uses American spelling", async () => {
   await openSettings();
+  for (const name of await page.locator("#settings-tabs button").allTextContents()) {
+    if (name === "Done") continue;
+    await tab(name);
+    assert.doesNotMatch(await page.locator("body").innerText(), /colour|grey|centre|licence/i);
+  }
+  await tab("Done");
+});
+test("a color applies at once, keeps black black, and survives a reload", async () => {
+  await openSettings();
+  await tab("Colors");
   await inSettings("Green").tap();
   assert.equal(await cssOf("#settings h1", "color"), "rgb(92, 240, 138)");
   assert.equal(await cssOf("#settings", "backgroundColor"), "rgb(0, 0, 0)");
@@ -204,9 +214,9 @@ test("a colour applies at once, keeps black black, and survives a reload", async
   assert.equal(await cssOf("#launchers a", "color"), "rgb(92, 240, 138)");
   assert.equal(await cssOf(".xterm-rows", "color"), "rgb(85, 197, 122)");
 });
-test("the colour slider sets your own colour", async () => {
+test("the color slider sets your own color", async () => {
   await openSettings();
-  await page.getByLabel("Your own colour").fill("0");
+  await page.getByLabel("Your own color").fill("0");
   assert.equal(await cssOf("#settings h1", "color"), "rgb(255, 128, 128)");
   assert.equal(await page.locator(".swatches [aria-pressed=true]").count(), 0);
 });
@@ -281,7 +291,7 @@ test("settings fit the screen, scroll when they do not, and Escape closes them",
     await page.setViewportSize(size);
     await page.waitForTimeout(300);
     await openSettings();
-    for (const name of ["Colours", "Text", "Layout", "Buttons", "Terminal"]) {
+    for (const name of ["Colors", "Text", "Layout", "Buttons", "Terminal"]) {
       await tab(name);
       const { wide, tall } = await page.locator("#settings").evaluate((e) => (
         { wide: e.scrollWidth > e.clientWidth, tall: e.scrollHeight > e.clientHeight }));

@@ -23,7 +23,7 @@ On a phone it must be served over **https**. iOS 27 turns off fast WebAssembly o
       image/build.sh && npm run snapshot    # needs docker, gcc, flex, bison, bc, cpio, zstd
 
 - The second serial line carries plain text commands from the page to Linux: `size ROWS COLS`, `time UNIX_SECONDS`, `zone POSIX_TZ`, `start`.
-- The colours are CSS variables at the top of `web/style.css`; the terminal reads them too.
+- The colors are CSS variables at the top of `web/style.css`; the terminal reads them too.
 
 ## Publish
 
@@ -47,6 +47,6 @@ Terminal, side buttons, extra keys while the on-screen keyboard is open, layout 
 
 The terminal works on an iPhone 16. Not confirmed there yet: keyboard height, and whether `tel:` without a number opens the Phone app.
 
-## Licences
+## Licenses
 
 v86 BSD-2-Clause, xterm.js MIT, B612 OFL-1.1 (texts in `web/vendor/`). The snapshot contains the Linux kernel and BusyBox (GPL-2.0), built from the sources named in `image/build.sh`; `image/bios/` holds SeaBIOS (LGPL-3.0).

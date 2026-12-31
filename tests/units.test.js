@@ -75,8 +75,8 @@ function contrast(a, b) {
   const [low, high] = [light(a), light(b)].sort((x, y) => x - y);
   return (high + 0.05) / (low + 0.05);
 }
-test("every colour is readable with every side button style", () => {
-  for (const theme of Object.keys(THEMES)) for (const panels of SECTIONS.Colours[0].options) {
+test("every color is readable with every side button style", () => {
+  for (const theme of Object.keys(THEMES)) for (const panels of SECTIONS.Colors[0].options) {
     const v = cssVariables({ ...DEFAULTS, theme, panels });
     for (const [text, ground] of [["--text", null], ["--bright", null], ["--bright", "--panel"], ["--on-bright", "--bright"],
       ["--rail-ink", "--rail-panel"], ["--rail-on-ink", "--rail-on"]]) {
