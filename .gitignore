@@ -1,3 +1,4 @@
 node_modules/
 image/out/
 .env
+pc/target/

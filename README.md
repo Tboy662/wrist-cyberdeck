@@ -31,6 +31,20 @@ GitHub Pages serves the `gh-pages` branch, which holds only the contents of `web
 
     git push origin "$(git subtree split --prefix web main)":gh-pages
 
+## PC program
+
+`pc/` is a separate Rust program for Windows and Linux, with no dependencies. So far it only presses the Up arrow once after a countdown, to learn whether Helldivers 2 accepts key presses from a program. It is not linked to the phone yet.
+
+    cd pc
+    cargo test
+    cargo run --release
+    cargo build --release --target x86_64-pc-windows-gnu       # needs mingw-w64
+    cargo build --release --target x86_64-unknown-linux-musl   # runs on any 64-bit Linux
+
+On Linux it adds a virtual keyboard through `/dev/uinput`, which your user must be allowed to open. Steam's controller rules usually allow it. If the program says "no access", check with `ls -l /dev/uinput` and `getfacl /dev/uinput`.
+
+Checked: one press and one release arrive on Linux 6.8 in a virtual machine, and in Notepad under Wine. Not checked: real Windows, CachyOS, or the game.
+
 ## Saved settings
 
 Kept in the browser's `localStorage` under `cyberdeck-settings`, as one JSON object. Keys, allowed values and defaults are in `web/settings.js`; anything invalid falls back to its default. Typed commands are never saved.
@@ -45,7 +59,7 @@ Terminal, side buttons, extra keys while the on-screen keyboard is open, layout 
 
 ## Next
 
-1. A PC program, so the Helldivers pad can press keys on Windows and Linux and open by itself when the game runs. `press` and `hold` in `web/helldivers.js` are where it plugs in. Browsers block an https page from talking to a plain http or ws address on the Wi-Fi, so that link needs planning first.
+1. Try the PC program's single arrow press in the game. If it works, link the phone to it, so the Helldivers pad can press keys and open by itself when the game runs. `press` and `hold` in `web/helldivers.js` are where it plugs in. Browsers block an https page from talking to a plain http or ws address on the Wi-Fi, so the plan is WebRTC with a QR code.
 
 The game's icons and emblem belong to its makers and are left out of this public repository on purpose.
 
