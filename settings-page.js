@@ -69,7 +69,7 @@ export class SettingsPage {
       choice.dataset.id = `${rule.key}-${option}`;
       return choice;
     })));
-    if (this.section === "Colours") rows.unshift(this.swatches(), this.ownColour());
+    if (this.section === "Colors") rows.unshift(this.swatches(), this.ownColor());
     if (this.section === "Terminal") {
       rows.push(
         this.row("Linux", [this.confirmed("Restart and erase files", "Tap again to restart", this.restart)]),
@@ -122,20 +122,20 @@ export class SettingsPage {
     const grid = document.createElement("div");
     grid.className = "swatches";
     grid.role = "group";
-    grid.ariaLabel = "Colour";
-    for (const [name, colours] of Object.entries(THEMES)) {
+    grid.ariaLabel = "Color";
+    for (const [name, colors] of Object.entries(THEMES)) {
       const chosen = this.get().theme === name;
       const swatch = button(name, () => this.set({ theme: name }), chosen);
       swatch.dataset.id = `theme-${name}`;
       swatch.style.cssText = chosen
-        ? `background:${colours.fg};color:${colours.on}`
-        : `background:${colours.panel};color:${colours.fg}`;
+        ? `background:${colors.fg};color:${colors.on}`
+        : `background:${colors.panel};color:${colors.fg}`;
       grid.append(swatch);
     }
     return grid;
   }
 
-  ownColour() {
+  ownColor() {
     const slider = document.createElement("input");
     slider.type = "range";
     slider.id = "hue";
@@ -151,7 +151,7 @@ export class SettingsPage {
     row.className = "setting";
     const label = document.createElement("label");
     label.htmlFor = "hue";
-    label.textContent = "Your own colour";
+    label.textContent = "Your own color";
     const holder = document.createElement("div");
     holder.append(slider);
     row.append(label, holder);

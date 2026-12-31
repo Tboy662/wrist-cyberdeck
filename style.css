@@ -1,5 +1,5 @@
-/* Look: one colour on pure black, in light and dark mode. These are the starting values;
-   settings.js sets the colour, rail and terminal variables from what the person chose. */
+/* Look: one color on pure black, in light and dark mode. These are the starting values;
+   settings.js sets the color, rail and terminal variables from what the person chose. */
 @font-face { font-family: B612; font-weight: 400; src: url(vendor/b612-400.woff2) format("woff2"); }
 @font-face { font-family: B612; font-weight: 700; src: url(vendor/b612-700.woff2) format("woff2"); }
 @font-face { font-family: "B612 Mono"; src: url(vendor/b612-mono-400.woff2) format("woff2"); }

@@ -1,6 +1,6 @@
 // What can be set, what is allowed, and what it means for the look. No page access except storage.
 
-// fg: text, icons, selected. dim: Linux output. panel: buttons. on: text on a solid colour.
+// fg: text, icons, selected. dim: Linux output. panel: buttons. on: text on a solid color.
 export const THEMES = {
   Blue: { fg: "#6fc3ff", dim: "#66a9db", panel: "#08213a", on: "#00121f" },
   Amber: { fg: "#ffb52e", dim: "#d9a04a", panel: "#2b1d05", on: "#1a1000" },
@@ -13,7 +13,7 @@ const LINE_SPACING = { Tight: 1.2, Normal: 1.375, Loose: 1.6 };
 
 // Each section of the settings page, and the choices in it.
 export const SECTIONS = {
-  Colours: [
+  Colors: [
     { key: "panels", label: "Side buttons", options: ["Tinted", "Black", "Solid"], default: "Tinted" },
   ],
   Text: [

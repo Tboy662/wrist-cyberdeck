@@ -36,7 +36,7 @@ function applySettings() {
   terminal.options.theme = {
     background: token("--ground"),
     foreground: token("--text"),
-    extendedAnsi: [token("--bright")], // colour 16, used by the Linux prompt
+    extendedAnsi: [token("--bright")], // color 16, used by the Linux prompt
     cursor: token("--bright"),
     cursorAccent: token("--ground"),
     selectionBackground: token("--panel"),
