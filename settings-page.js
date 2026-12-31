@@ -9,10 +9,11 @@ function button(label, onClick, pressed) {
   return element;
 }
 
-// Draws the settings page. `change` gets the new settings; `restart` restarts Linux; `close` leaves.
+// Draws the settings page. `change` gets the new settings; `restart` restarts Linux;
+// `openHelldivers` shows the stratagem pad; `close` leaves.
 export class SettingsPage {
-  constructor({ page, tabs, get, change, restart, close }) {
-    Object.assign(this, { page, tabs, get, change, restart, close });
+  constructor({ page, tabs, get, change, restart, openHelldivers, close }) {
+    Object.assign(this, { page, tabs, get, change, restart, openHelldivers, close });
     this.section = Object.keys(SECTIONS)[0];
     this.confirming = "";
     this.note = "";
@@ -75,6 +76,9 @@ export class SettingsPage {
         this.row("Linux", [this.confirmed("Restart and erase files", "Tap again to restart", this.restart)]),
         this.row("All settings", [this.confirmed("Reset", "Tap again to reset", () => this.set(DEFAULTS, "Settings reset"))]),
       );
+    }
+    if (this.section === "Helldivers") {
+      rows.unshift(this.row("Stratagem pad", [button("Open Helldivers screen", this.openHelldivers)]));
     }
     this.page.replaceChildren(head, ...rows);
   }
