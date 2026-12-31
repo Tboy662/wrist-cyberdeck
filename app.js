@@ -3,7 +3,7 @@ import { FitAddon } from "./vendor/addon-fit.mjs";
 import { KEYS, arrowCode, withCtrl } from "./keys.js";
 import { HelldiversScreen } from "./helldivers.js";
 import { HeroScreen } from "./hero.js";
-import { LARGEST_FILE, loadIcons, parseIcons, saveIcons } from "./stratagem-icons.js";
+import { loadIcons } from "./stratagem-icons.js";
 import { renderLaunchers } from "./launchers.js";
 import { islandOnRight, keyboardOpen } from "./layout.js";
 import { startMachine } from "./machine.js";
@@ -60,11 +60,8 @@ function applySettings() {
   if (lineRatio) fit.fit();
 }
 
-let icons = loadIcons();
-function setIcons(next) {
-  icons = next;
-  return saveIcons(icons) ? "" : "These icons last until you close the page";
-}
+let icons = {};
+loadIcons().then((loaded) => { icons = loaded; });
 
 const settingsPage = new SettingsPage({
   page: $("settings"),
@@ -91,14 +88,6 @@ const settingsPage = new SettingsPage({
     showSettings(false);
     hero.open();
   },
-  iconCount: () => Object.keys(icons).length,
-  // Resolves to a note for the page, and throws an Error worth showing if the file is no good.
-  async loadIcons(file) {
-    if (file.size > LARGEST_FILE) throw new Error("That file is too big");
-    const next = parseIcons(await file.text());
-    return setIcons(next) || `${Object.keys(next).length} icons loaded`;
-  },
-  removeIcons: () => setIcons({}) || "Icons removed",
   close: () => showSettings(false),
 });
 

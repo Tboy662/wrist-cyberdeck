@@ -10,10 +10,10 @@ function button(label, onClick, pressed) {
 }
 
 // Draws the settings page. `change` gets the new settings; `restart` restarts Linux;
-// `openHelldivers` shows the stratagem pad and `openHero` the minigame; `loadIcons` takes a file; `close` leaves.
+// `openHelldivers` shows the stratagem pad and `openHero` the minigame; `close` leaves.
 export class SettingsPage {
-  constructor({ page, tabs, get, change, restart, openHelldivers, openHero, iconCount, loadIcons, removeIcons, close }) {
-    Object.assign(this, { page, tabs, get, change, restart, openHelldivers, openHero, iconCount, loadIcons, removeIcons, close });
+  constructor({ page, tabs, get, change, restart, openHelldivers, openHero, close }) {
+    Object.assign(this, { page, tabs, get, change, restart, openHelldivers, openHero, close });
     this.section = Object.keys(SECTIONS)[0];
     this.confirming = "";
     this.note = "";
@@ -79,7 +79,6 @@ export class SettingsPage {
     }
     if (this.section === "Helldivers") {
       rows.unshift(this.row("Open", [button("Stratagem pad", this.openHelldivers), button("Stratagem Hero", this.openHero)]));
-      rows.push(this.row("Icon file", this.iconButtons()));
     }
     this.page.replaceChildren(head, ...rows);
   }
@@ -121,26 +120,6 @@ export class SettingsPage {
     element.classList.toggle("asking", asking);
     element.dataset.id = `act-${label}`;
     return element;
-  }
-
-  iconButtons() {
-    const picker = document.createElement("input");
-    picker.type = "file";
-    picker.accept = ".json,application/json";
-    picker.hidden = true;
-    picker.addEventListener("change", async () => {
-      if (!picker.files.length) return;
-      try {
-        this.say(await this.loadIcons(picker.files[0]));
-      } catch (problem) {
-        this.say(problem.message);
-      }
-    });
-    const load = button("Load icon file", () => picker.click());
-    load.dataset.id = "act-Load icon file";
-    const buttons = [load, picker];
-    if (this.iconCount()) buttons.push(this.confirmed("Remove icons", "Tap again to remove", () => this.say(this.removeIcons())));
-    return buttons;
   }
 
   swatches() {
