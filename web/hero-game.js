@@ -79,7 +79,7 @@ export class HeroGame {
     }
     if (this.wait <= 0) return false;
     this.wait -= passed;
-    if (this.wait > 0) return false;
+    if (this.wait > 0 || this.phase === "over") return false;
     if (this.phase === "ready") this.phase = "play";
     else if (this.phase === "score") this.startRound(this.round + 1);
     return true;
@@ -88,10 +88,10 @@ export class HeroGame {
 
 const STORAGE_KEY = "cyberdeck-hero-scores";
 const KEPT = 3;
-// The best scores first. Anything that is not a score is dropped.
+// The best scores first, each listed once. Anything that is not a score is dropped.
 export function topScores(scores) {
-  return (Array.isArray(scores) ? scores : []).filter((score) => Number.isSafeInteger(score) && score > 0)
-    .sort((a, b) => b - a).slice(0, KEPT);
+  const real = (Array.isArray(scores) ? scores : []).filter((score) => Number.isSafeInteger(score) && score > 0);
+  return [...new Set(real)].sort((a, b) => b - a).slice(0, KEPT);
 }
 export function loadScores() {
   try {

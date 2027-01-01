@@ -156,11 +156,12 @@ test("Stratagem Hero gives time back, ends at zero, and waits before a new game"
   assert.equal(game.tick(7_000), true);
   assert.equal(game.phase, "over");
   assert.equal(game.arrow("u"), "");
-  game.tick(1_000);
+  assert.equal(game.tick(1_000), false, "a game ends only once");
   assert.equal(game.arrow("u"), "start");
   assert.deepEqual([game.round, game.score], [1, 0]);
 });
 test("only the three best real scores are kept", () => {
   assert.deepEqual(topScores([5, 900, "<b>", -1, 40, 1.5, 300]), [900, 300, 40]);
+  assert.deepEqual(topScores([900, 900, 300, 40, 40]), [900, 300, 40], "scores saved twice by an old bug");
   for (const bad of [null, "9", {}, 7]) assert.deepEqual(topScores(bad), []);
 });

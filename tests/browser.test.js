@@ -474,8 +474,11 @@ test("Stratagem Hero ends when time runs out, and keeps the score", async () => 
   await phase("play");
   await phase("over");
   assert.match(await heroView().textContent(), /GAME OVER.*HIGH SCORES1\.\d+/);
-  const [score] = JSON.parse(await page.evaluate(() => localStorage.getItem("cyberdeck-hero-scores")));
-  assert.ok(score > 75, `${score}`);
+  await page.waitForTimeout(1_500); // past the pause before a new game can start
+  const saved = JSON.parse(await page.evaluate(() => localStorage.getItem("cyberdeck-hero-scores")));
+  assert.equal(saved.length, 1, `saved once: ${saved}`);
+  assert.ok(saved[0] > 75, `${saved}`);
+  assert.equal(await heroView().getByText(String(saved[0])).count(), 2, "shown as your score and in the list");
 });
 test("Stratagem Hero fits the screen, and EJECT and Escape leave it", async () => {
   for (const [width, height] of [[852, 393], [750, 310], [393, 852]]) {
