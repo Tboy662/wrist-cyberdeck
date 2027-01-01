@@ -1,12 +1,10 @@
 // The rules of Stratagem Hero, after the minigame on the ship. No page access, so it is easy to test.
 // From the game: 6 stratagems in round 1, one more each round up to 16, a little time back for each one,
 // a wrong arrow starts the code over, and three high scores. The exact times and points are not published;
-// the numbers below are our best guess. Codes that get longer, and then less time, are our own addition.
+// the numbers below are our best guess. Short codes first and longer ones later is our own addition.
 import { STRATAGEMS } from "./stratagems.js";
 
-const FULL_TIME = 10_000; // milliseconds, like every time here
-const SHORTEST_TIME = 5_000;
-const TIME_CUT = 500; // less for each round once the codes can't get longer
+export const ROUND_TIME = 10_000; // milliseconds, like every time here
 const TIME_BACK = 1_000;
 const READY_TIME = 1_500;
 const SCORE_TIME = 3_000;
@@ -19,7 +17,6 @@ const CODES = Object.keys(STRATAGEMS);
 const LENGTHS = [[3, 4], [3, 5], [4, 5], [4, 6], [5, 6], [5, 7], [5, 8], [5, 9], [6, 9]];
 
 export const stratagemsIn = (round) => Math.min(5 + round, 16);
-export const roundTime = (round) => Math.max(SHORTEST_TIME, FULL_TIME - TIME_CUT * Math.max(0, round - LENGTHS.length));
 export function codesIn(round) {
   const [shortest, longest] = LENGTHS[Math.min(round, LENGTHS.length) - 1];
   return CODES.filter((code) => code.length >= shortest && code.length <= longest);
@@ -39,8 +36,7 @@ export class HeroGame {
     const codes = codesIn(round);
     this.queue = Array.from({ length: stratagemsIn(round) }, () => codes[Math.floor(this.random() * codes.length)]);
     this.entered = 0; // arrows of queue[0] that are done
-    this.fullTime = roundTime(round);
-    this.timeLeft = this.fullTime;
+    this.timeLeft = ROUND_TIME;
     this.perfect = true;
     this.phase = "ready";
     this.wait = READY_TIME;
@@ -64,7 +60,7 @@ export class HeroGame {
     this.score += this.queue[0].length * POINTS_PER_ARROW;
     this.queue.shift();
     this.entered = 0;
-    this.timeLeft = Math.min(this.timeLeft + TIME_BACK, this.fullTime);
+    this.timeLeft = Math.min(this.timeLeft + TIME_BACK, ROUND_TIME);
     if (!this.queue.length) this.finishRound();
     return "done";
   }
@@ -72,7 +68,7 @@ export class HeroGame {
   finishRound() {
     this.bonus = {
       round: roundBonus(this.round),
-      time: Math.round((100 * this.timeLeft) / this.fullTime),
+      time: Math.round((100 * this.timeLeft) / ROUND_TIME),
       perfect: this.perfect ? PERFECT_BONUS : 0,
     };
     this.score += this.bonus.round + this.bonus.time + this.bonus.perfect;

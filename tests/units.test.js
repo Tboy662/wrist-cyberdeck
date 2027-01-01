@@ -8,7 +8,7 @@ import { STRATAGEMS } from "../web/stratagems.js";
 import { addArrow, stratagemFor, swipeArrow } from "../web/stratagem-input.js";
 import { readFile } from "node:fs/promises";
 import { iconAddress } from "../web/stratagem-icons.js";
-import { HeroGame, codesIn, roundTime, stratagemsIn, topScores } from "../web/hero-game.js";
+import { HeroGame, ROUND_TIME, codesIn, stratagemsIn, topScores } from "../web/hero-game.js";
 import { appLinks } from "../web/launchers.js";
 
 test("Ctrl turns letters into control codes", () => {
@@ -128,27 +128,25 @@ const enterAll = (game, code) => [...code].map((arrow) => game.arrow(arrow));
 test("Stratagem Hero rounds grow from 6 to 16 stratagems", () => {
   assert.deepEqual([1, 2, 10, 11, 12, 40].map(stratagemsIn), [6, 7, 15, 16, 16, 16]);
 });
-test("Stratagem Hero never gets easier: codes get longer, then time gets shorter", () => {
+test("Stratagem Hero has short codes in early rounds and longer ones later", () => {
   const average = (round) => codesIn(round).reduce((sum, code) => sum + code.length, 0) / codesIn(round).length;
   for (let round = 1; round < 30; round += 1) {
     assert.ok(codesIn(round).length >= 20, `enough variety in round ${round}`);
     assert.ok(average(round + 1) >= average(round), `codes in round ${round + 1}`);
-    assert.ok(roundTime(round + 1) <= roundTime(round), `time in round ${round + 1}`);
   }
   assert.ok(codesIn(1).every((code) => code.length <= 4));
   assert.ok(codesIn(9).every((code) => code.length >= 6));
-  assert.deepEqual([1, 9, 10, 19, 40].map(roundTime), [10_000, 10_000, 9_500, 5_000, 5_000]);
 });
-test("a later Stratagem Hero round uses its own codes and time", () => {
+test("a later Stratagem Hero round uses longer codes in the same time", () => {
   const game = new HeroGame(() => 0.999);
   game.startRound(12);
-  assert.deepEqual([game.queue.length, game.timeLeft], [16, 8_500]);
+  assert.deepEqual([game.queue.length, game.timeLeft], [16, ROUND_TIME]);
   assert.ok(game.queue.every((code) => codesIn(12).includes(code)));
   game.score = 0;
   game.tick(1_500);
   game.tick(500);
   enterAll(game, game.queue[0]);
-  assert.equal(game.timeLeft, 8_500, "time back never goes past the round's own time");
+  assert.equal(game.timeLeft, ROUND_TIME, "time back never goes past a full round");
 });
 test("Stratagem Hero scores arrows and round, time and perfect bonuses", () => {
   const game = heroRound();
@@ -160,7 +158,7 @@ test("Stratagem Hero scores arrows and round, time and perfect bonuses", () => {
   assert.equal(game.score, 6 * 20 + 275);
   assert.equal(game.arrow("u"), "", "arrows don't count between rounds");
   game.tick(3_000);
-  assert.deepEqual([game.phase, game.round, game.queue.length, game.timeLeft], ["ready", 2, 7, 10_000]);
+  assert.deepEqual([game.phase, game.round, game.queue.length, game.timeLeft], ["ready", 2, 7, ROUND_TIME]);
 });
 test("in Stratagem Hero a wrong arrow starts the code over and loses the perfect bonus", () => {
   const game = heroRound();
