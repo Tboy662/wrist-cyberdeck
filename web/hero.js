@@ -1,5 +1,5 @@
 import { ARROW_KEYS, EJECT, NAMES, arrowIcon, fitPad, listenToArrows } from "./arrow-pad.js";
-import { HeroGame, ROUND_TIME, loadScores, saveScores, topScores } from "./hero-game.js";
+import { HeroGame, loadScores, saveScores, topScores } from "./hero-game.js";
 import { iconAddress } from "./stratagem-icons.js";
 import { STRATAGEMS } from "./stratagems.js";
 
@@ -104,7 +104,7 @@ export class HeroScreen {
   drawTime() {
     const bar = this.view.querySelector(".time");
     if (!bar) return;
-    const left = this.game.timeLeft / ROUND_TIME;
+    const left = this.game.timeLeft / this.game.fullTime;
     bar.firstChild.style.transform = `scaleX(${left})`;
     bar.classList.toggle("low", left < 0.25);
   }
